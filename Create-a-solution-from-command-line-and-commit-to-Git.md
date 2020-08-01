@@ -87,3 +87,6 @@ git checkout myfeature
 step 1: checkout master - git checkout master
 Step 2: git merge myfeature
 step 3: git log -v --graph to view the evolution of the changes.
+
+15. git reset --hard <hash> of the branch 
+This will reset the merged changes of the branch
