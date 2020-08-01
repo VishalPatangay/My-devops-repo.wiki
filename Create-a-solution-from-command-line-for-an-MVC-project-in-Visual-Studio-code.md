@@ -25,24 +25,20 @@ dotnet sln add MyApp.Test\myapp.Test.csproj
 The above will add the myappweb and myapp test projects to our solution. check in visual studio code now.
 
 
-5. You can open visual studio code:
-code .
+5. You can open visual studio codefrom command line with below command:
+**Command: code .**
 
 6. Now initiate git in the same directory.
-git init ---- creates an empty folder (.git) in the same folder where your source code proj is present.
+Command: git init ---- creates an empty folder (.git) in the same folder where your source code proj is present.
 
-C:\Users\visha\Source\Repos\azops_1\Git
 
 7. Build your solution  now
 
-command: dotnet build MyApp.sln
+**command: dotnet build MyApp.sln**
 
 
 8. Now run your web application(you may need to change to the directory where your webapp file is present)
-
-C:\Users\visha\Source\Repos\azops_1\MyApp.web\
-
-dotnet run MyApp.web
+**Command: dotnet run MyApp.web**
 
 when you say run here, the web server has initialised and it lists down the port where it is listening
 something like 
@@ -50,9 +46,10 @@ something like
 now listening on https://localhost:5001
 open a webbrowser and type this in url you will see the website opening.
 
-9. How to know the git status
+9. How to know the git status?
 
-C:\Users\visha\Source\Repos\azops_1\MyApp.web>git status
+**Command: git status**
+
 On branch master
 
 No commits yet
@@ -69,24 +66,26 @@ nothing added to commit but untracked files present (use "git add" to track)
 It tells us which branch we are in with no commits yet to Git.
 
 10. Add the project to staging using git add command.
-git add .
+**Command: git add .**
+
 
 11. Now commit your files to Git repository
-git commit -m "Init"
+**COmmand: git commit -m "Init -This is a text displayed for each commit"**
 
 
 12. Create a new branch
-git branch -l - will give the list of all branches for this solution
+**Command:git branch -l** - will give the list of all branches for this solution
 
-git branch myfeature- creates a new branch
+**Command: git branch myfeature**- creates a new branch
 
 13. To Checkout(switch) the new branch created
-git checkout myfeature
+**Command: git checkout myfeature**
 
 14. Merge your branch to Master
+**
 step 1: checkout master - git checkout master
 Step 2: git merge myfeature
 step 3: git log -v --graph to view the evolution of the changes.
-
-15. git reset --hard <hash> of the branch 
+**
+15. **git reset --hard <hash>** of the branch 
 This will reset the merged changes of the branch
