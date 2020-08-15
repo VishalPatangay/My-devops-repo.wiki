@@ -25,8 +25,17 @@ projects specifies which projects to build. This example uses the wildcard patte
 
 "@" in the command refers to the version of the task.
 
-https://docs.microsoft.com/en-gb/learn/modules/create-a-build-pipeline/4-plan-build-tasks ---to be continued
+https://docs.microsoft.com/en-gb/learn/modules/create-a-build-pipeline/4-plan-build-tasks
 
+## How are tasks used in a pipeline?
+
+To add tasks to a pipeline you can drag and drop each task and configure as per your requirement.
+or
+A YAML file. YAML is a compact format that makes it easy to structure the kind of data that's in configuration files. You typically maintain this YAML file directly with your application's source code.
+Visual Studio code can be used to build a YAML file.
+
+_Below is the list of all the tasks using different tools listed:_
+_https://docs.microsoft.com/en-us/azure/devops/pipelines/tasks/?view=azure-devops_
 
 key concepts graphic
 
@@ -49,7 +58,7 @@ YAML
 
 Steps:
 - task: myPublisherId.myExtensionId.myContributionId.myTaskName@1
-In Yaml when you use '@' it is used to represent a majot version. And a number next to it tells which version is getting released.
+In Yaml when you use '@' it is used to represent a major version. And a number next to it tells which version is getting released.
 
 Task Control Options:
 We can control the steps in the task by adding 'Keys' in the task section. example(https://docs.microsoft.com/en-us/azure/devops/pipelines/process/tasks?view=azure-devops&tabs=yaml#task-control-options) 
@@ -63,3 +72,47 @@ We can control the steps in the task by adding 'Keys' in the task section. examp
 
 Types of Jobs and syntax in Yaml:
 https://docs.microsoft.com/en-us/azure/devops/pipelines/process/phases?view=azure-devops&tabs=yaml
+
+Script command	Azure Pipelines task
+npm install	Npm@1
+node-sass	CmdLine@2
+gulp	gulp@1
+echo `date`	CmdLine@2
+dotnet restore	DotNetCoreCLI@2
+dotnet build	DotNetCoreCLI@2
+dotnet publish	DotNetCoreCLI@2
+There's no built-in task type that runs node-sass or prints the date to a file. For those, Mara uses the CmdLine@2 task, which lets her run any command that she wants.
+
+_A build task can compile source code, run unit tests, deploy an application to a staging environment, and more._
+
+## Exercise - Create the pipeline
+When you create a pipeline, the process prompts you for your YAML file. The project doesn't have this file yet. Based on the selections and project type 
+below Yaml file is created for you.
+
+In Azure DevOps, go to your project.
+
+Select Pipelines, either from the project page or from the left pane.
+
+Select Create Pipeline.
+
+On the Connect tab, select GitHub.
+
+When prompted, enter your GitHub credentials.
+
+On the Select tab, select your mslearn-tailspin-spacegame-web repository.
+
+You might be redirected to GitHub to install the Azure Pipelines app. If so, scroll to the bottom and select Approve and install.
+On the Review tab, select Save and run. Then select Save and run a second time to commit your changes to GitHub and start the build.
+
+Once you have a pipeline, you can add tasks to this pipeline
+https://docs.microsoft.com/en-gb/learn/modules/create-a-build-pipeline/6-create-the-pipeline
+
+Remember that you're working from the master branch. You'll now create a branch named build-pipeline to hold your work. The branch gives you a place to experiment and get your build working completely without affecting the rest of the team.
+
+You can add build tasks to azure-pipelines.yml directly from Azure Pipelines. Azure Pipelines will commit your changes directly to your branch. But here you'll modify azure-pipelines.yml locally and push, or upload, your changes to GitHub. Doing it this way lets you practice your Git skills. Watch the pipeline automatically build the application when you push up changes.
+In practice, you might add build tasks one at a time, push up your changes, and watch the build run. Here, you'll add all the build tasks we identified earlier at one time.
+
+1. git pull origin master - get the latest code from github, this checkout includes your yaml file.
+2. git checkout -b build-pipeline - to create a new branch named build-pipeline.
+3. 
+
