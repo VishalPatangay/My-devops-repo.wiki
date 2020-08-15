@@ -2,6 +2,32 @@ https://docs.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipeline
 
 Key concepts overview
 
+What are Azure Pipelines tasks?
+In Azure Pipelines, a task is a packaged script or procedure that's been abstracted with a set of inputs.
+
+Here's an example that uses the DotNetCoreCLI@2 task to build a C# project that targets .NET Core:
+
+task: DotNetCoreCLI@2
+  displayName: 'Build the project'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration Release'
+    projects: '**/*.csproj'
+
+Let's break this task down a bit more:
+
+The DotNetCoreCLI@2 task maps to the dotnet command.
+displayName defines the task name that's shown in the user interface. You'll see this in action soon.
+inputs defines arguments that are passed to the command.
+command specifies to run the dotnet build subcommand.
+arguments specifies additional arguments to pass to the command.
+projects specifies which projects to build. This example uses the wildcard pattern **/*.csproj. Both ** and *.csproj are examples of what are called glob patterns. The ** part specifies to search the current directory and all child directories. The *.csproj part specifies any .csproj file. Wildcards let you act on multiple files without specifying each one. If you need to act on a specific file only, you can specify that file instead of using wildcards.
+
+"@" in the command refers to the version of the task.
+
+https://docs.microsoft.com/en-gb/learn/modules/create-a-build-pipeline/4-plan-build-tasks ---to be continued
+
+
 key concepts graphic
 
 A trigger tells a Pipeline to run. This could be a push to a repository.
