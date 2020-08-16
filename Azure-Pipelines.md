@@ -114,5 +114,230 @@ In practice, you might add build tasks one at a time, push up your changes, and 
 
 1. git pull origin master - get the latest code from github, this checkout includes your yaml file.
 2. git checkout -b build-pipeline - to create a new branch named build-pipeline.
-3. 
 
+Azure Pipelines provides built-in build tasks that map to many common build activities. For example, the DotNetCoreCLI@2 task maps to the dotnet command-line utility. The pipeline uses DotNetCoreCLI@2 two times: one time to restore, or install, the project's dependencies and one time to build the project.
+Remember that not all build activities map to a built-in task. For example, there's no built-in task that runs the node-sass utility or writes build info to a text file. 
+
+git add azure-pipelines.yml
+git commit -m "Add build tasks"
+git push origin build-pipeline 
+
+Pushing the branch to GitHub triggers the build process in Azure Pipelines.
+
+## Publish the result to the pipeline
+
+But where do the results of the build go? Right now, the output of the build remains on the temporary build server. 
+You can store build artifacts in Microsoft Azure Pipelines so they're later available to others on your team after the build completes. That's what you'll do here. As a bonus, you'll also refactor the build configuration to use variables to make the configuration easier to read and keep up to date.
+
+_Note: Azure Pipelines enables you to automatically deploy the built application to a testing or production environment running in the cloud or in your datacenter. we are not doing this here though._
+
+## Publish the build to a pipeline
+In .NET Core, you can package your application as a .zip file. You can then use the built-in PublishBuildArtifacts@1 task to publish the .zip file to Azure Pipelines.
+
+trigger:
+- '*'
+
+pool:
+  vmImage: 'ubuntu-18.04'
+  demands:
+    - npm
+
+variables:
+  buildConfiguration: 'Release'
+  wwwrootDir: 'Tailspin.SpaceGame.Web/wwwroot'
+  dotnetSdkVersion: '3.1.300'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET Core SDK $(dotnetSdkVersion)'
+  inputs:
+    version: '$(dotnetSdkVersion)'
+
+- task: Npm@1
+  displayName: 'Run npm install'
+  inputs:
+    verbose: false
+
+- script: './node_modules/.bin/node-sass $(wwwrootDir) --output $(wwwrootDir)'
+  displayName: 'Compile Sass assets'
+
+- task: gulp@1
+  displayName: 'Run gulp tasks'
+
+- script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
+  displayName: 'Write build info'
+  workingDirectory: $(wwwrootDir)
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore project dependencies'
+  inputs:
+    command: 'restore'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build the project - $(buildConfiguration)'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration $(buildConfiguration)'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - $(buildConfiguration)'
+  inputs:
+    command: 'publish'
+    projects: '**/*.csproj'
+    publishWebProjects: false
+    arguments: '--no-build --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/$(buildConfiguration)'
+    zipAfterPublish: true
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  condition: succeeded()
+
+The first task uses the DotNetCoreCLI@2 task to publish, or package, the application's build results (including its dependencies) into a folder. The zipAfterPublish argument specifies to add the built results to a .zip file.
+
+The second task uses the PublishBuildArtifacts@1 task to publish the .zip file to Azure Pipelines. The condition argument specifies to run the task only when the previous task succeeds. succeeded() is the default condition, so you don't need to specify it. But we show it here to illustrate its use.
+git add azure-pipelines.yml
+git commit -m "Add publish tasks"
+git push origin build-pipeline
+
+As you did earlier, from Azure Pipelines, trace the build through each of the steps.
+
+When the pipeline completes, go back to the summary for the build.
+
+Under Related there is 1 published.
+Select the artifact.
+
+Expand the drop folder.
+
+You see a .zip file that contains your built application and its dependencies:
+
+## Build multiple configurations by using templates
+you implemented a pipeline that builds the Space Game web site. You started with a script that performs each build action and mapped each action to its corresponding pipeline task. The output of the pipeline is a .zip file that contains the compiled web application.
+
+In this exercise, you use a template to define build tasks that can build any configuration defined in the project file. Templates enable you to define your logic one time and then reuse it several times. Templates combine the content of multiple YAML files into a single pipeline.
+
+If you want to add say debug configuration to the existing yaml file, you may need to add the same set of tasks and replace build with debug, it will work but as the releases get complex this may not be the right approach.
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build the project - Release'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration Release'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - Release'
+  inputs:
+    command: 'publish'
+    projects: '**/*.csproj'
+    publishWebProjects: false
+    arguments: '--no-build --configuration Release --output $(Build.ArtifactStagingDirectory)/Release'
+    zipAfterPublish: true
+
+Better solution is to use a template
+
+A template enables you to define common build tasks one time and reuse those tasks multiple times.
+You call a template from the parent pipeline as a build step. You can pass parameters into a template from the parent pipeline.
+1. mkdir templates directory at the root of your profile through visual studio code.
+2. In Visual Studio Code, select File > New File. Then select File > Save to save the blank file as build.yml in your project's templates directory. (For example, ~/mslearn-tailspin-spacegame-web/templates.)
+3. Add this code to buld.yml
+parameters:
+  buildConfiguration: 'Release'
+
+steps:
+- task: DotNetCoreCLI@2
+  displayName: 'Build the project - ${{ parameters.buildConfiguration }}'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration ${{ parameters.buildConfiguration }}'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - ${{ parameters.buildConfiguration }}'
+  inputs:
+    command: 'publish'
+    projects: '**/*.csproj'
+    publishWebProjects: false
+    arguments: '--no-build --configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/${{ parameters.buildConfiguration }}'
+    zipAfterPublish: true
+These tasks look like the ones you defined earlier to build and publish the application. But in a template you work with input parameters differently than you work with normal variables. Here are two differences:
+
+In a template file, you use the parameters section instead of variables to define inputs.
+In a template file, you use ${{ }} syntax instead of $() to read a parameter's value. When you read a parameter's value, you include the parameters section in its name. For example, ${{ parameters.buildConfiguration }}.
+
+Now, modify your azure pipelines file as below:
+
+trigger:
+- '*'
+
+pool:
+  vmImage: 'ubuntu-18.04'
+  demands:
+    - npm
+
+variables:
+  buildConfiguration: 'Release'
+  wwwrootDir: 'Tailspin.SpaceGame.Web/wwwroot'
+  dotnetSdkVersion: '3.1.300'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET Core SDK $(dotnetSdkVersion)'
+  inputs:
+    version: '$(dotnetSdkVersion)'
+
+- task: Npm@1
+  displayName: 'Run npm install'
+  inputs:
+    verbose: false
+
+- script: './node_modules/.bin/node-sass $(wwwrootDir) --output $(wwwrootDir)'
+  displayName: 'Compile Sass assets'
+
+- task: gulp@1
+  displayName: 'Run gulp tasks'
+
+- script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
+  displayName: 'Write build info'
+  workingDirectory: $(wwwrootDir)
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore project dependencies'
+  inputs:
+    command: 'restore'
+    projects: '**/*.csproj'
+
+_- template: templates/build.yml_
+  _parameters:_
+    _buildConfiguration: 'Debug'_
+
+_- template: templates/build.yml_
+  _parameters:_
+    _buildConfiguration: 'Release'_
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  condition: succeeded()
+
+Now, run the below steps
+git add azure-pipelines.yml templates/build.yml
+git commit -m "Support build configurations"
+git push origin build-pipeline
+From Azure Pipelines, trace the build through each of the steps, as you did earlier.
+
+As the pipeline runs, you see that the process expands the tasks within the template. The tasks that build and publish the project are run two times, once for each build configuration:
+
+![](https://docs.microsoft.com/en-gb/learn/azure-devops/create-a-build-pipeline/media/8-template-tasks.png)
+
+The expanded template tasks in Azure Pipelines
+
+under Artifacts you see now
+You see that the pipeline produces a .zip file for both the Debug configuration and the Release configuration.
+
+## Merge branch into Master
+
+In practice, you'd submit a pull request that merges your build-pipeline branch into the master branch.
+
+Summary, more about YAML and CD
+https://docs.microsoft.com/en-gb/learn/modules/create-a-build-pipeline/10-summary
