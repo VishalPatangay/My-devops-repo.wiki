@@ -56,4 +56,4 @@ Configure the widget to select " Build pipeline" select your pipeline.
 Code coverage
 https://docs.microsoft.com/en-gb/learn/modules/run-quality-tests-build-pipeline/6-perform-code-coverage
 
-
+Summary: https://docs.microsoft.com/en-gb/learn/modules/run-quality-tests-build-pipeline/9-summary
