@@ -51,7 +51,16 @@ i) Add a single step to your build pipeline that runs powershell script that's i
 the script copies the artifacts and then deploys the template. 
 ii) Add multiple azurre devops services build steps, each performing a task.  
 
+2. You need to ensure that pull requests in a branch meet the following before being merged.
+i) **Check-in Policy:** Committed code must compile successfully.
+ii) **Build Policy:** Pull requests must have a quality gate status Passed in Sonar Cloud. Which policy type should you configure for each requirement?
+Admins of TFS can add checkin policy requirements. By Default the following check-in policy types are available:
 
+https://docs.microsoft.com/en-au/azure/devops/repos/tfvc/add-check-policies?view=azure-devops
+
+3. To Manage Technical debt:
+1) Configure pre-deployment approvals
+2) Integrate Azure devops and Sonarqube
 
 
 
