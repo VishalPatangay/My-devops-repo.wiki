@@ -62,7 +62,28 @@ https://docs.microsoft.com/en-au/azure/devops/repos/tfvc/add-check-policies?view
 1) Configure pre-deployment approvals
 2) Integrate Azure devops and Sonarqube
 
+4. You need to ensure that when code is checked in, a build runs automatically. How do you enable this.
+You enable Continuous Integration in visual designer by 
+1. Select Triggers tab
+2. Enable Continuous Integration.
 
+Batch changes:
+Batch changes while a build is in progress option is selected when there are many teams uploading changes and you want to reduce the number the builds you are running. If you select this option, when the build is running, the system waits until the build is completed and then queues another build of all changes that have not yet been built.
+
+https://docs.microsoft.com/en-us/azure/devops/pipelines/create-first-pipeline?view=azure-devops&tabs=java%2Cyaml%2Cbrowser%2Ctfs-2018-2
+
+5. How do you ensure WhiteScan Bolt only scans production dependencies and not other environment dependencies:
+1. Run npm install and specify the --production flag
+2. Modify the devDependencies section of the projects package json file.
+
+1. To resolve npm dependencies you should first run "npm install" command on the relevant folders before executing the plugin.
+2. All npm packages contain a file usually in the project root called package.json - this file holds various metadata relevant to the project.
+
+6. Azure stack offers vm's as one type of on demand, scalable computing resource. YOu can choose a VM when you need more control on your computing environment. when you have a hybrid cloud between Azure and Azure Stack. To execute a pipeline you need azure self hosted agents on VM's that run on Azure stack.
+https://docs.microsoft.com/en-us/azure-stack/user/azure-stack-compute-overview?view=azs-2005
+
+
+ 
 
 
 
