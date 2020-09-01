@@ -41,20 +41,20 @@ https://docs.microsoft.com/en-au/azure/devops/pipelines/build/triggers?view=azur
 Q4: Implement project 4 and configure the project to push docker images to Azure Container registry.
 > ans: Add a Docker task to a build pipeline. 
 You use Azure container registry tasks to quickly build, push and run docker container image natively within azure. ACR tasks is a suite of features with in azure container registry to help you manage and modify container images across container lifecycle.
-
 https://docs.microsoft.com/en-us/azure/container-registry/container-registry-quickstart-task-cli
+
 Casestudy based are complete.
 -----------------------------------------
 1. You need to create a release pipeline that will deploy resources by using ARM templates. 
-A: There are two different ways to deploy ARM templates to devops services. 
-i) Add a single step to your build pipeline that runs powershell script that's included in the azure deployment project(deploy-azureResourceGroup.ps1).
+A: There are two different ways to deploy ARM templates to Devops services. 
+i) Add a single step to your build pipeline that runs Powershell script that's included in the azure deployment project(deploy-azureResourceGroup.ps1).
 the script copies the artifacts and then deploys the template. 
-ii) Add multiple azurre devops services build steps, each performing a task.  
+ii) Add multiple Azure DevOps services build steps, each performing a task.  
 
 2. You need to ensure that pull requests in a branch meet the following before being merged.
 i) **Check-in Policy:** Committed code must compile successfully.
 ii) **Build Policy:** Pull requests must have a quality gate status Passed in Sonar Cloud. Which policy type should you configure for each requirement?
-Admins of TFS can add checkin policy requirements. By Default the following check-in policy types are available:
+Admins of TFS can add check-in policy requirements. By Default the following check-in policy types are available:
 
 https://docs.microsoft.com/en-au/azure/devops/repos/tfvc/add-check-policies?view=azure-devops
 
@@ -82,7 +82,17 @@ https://docs.microsoft.com/en-us/azure/devops/pipelines/create-first-pipeline?vi
 6. Azure stack offers vm's as one type of on demand, scalable computing resource. YOu can choose a VM when you need more control on your computing environment. when you have a hybrid cloud between Azure and Azure Stack. To execute a pipeline you need azure self hosted agents on VM's that run on Azure stack.
 https://docs.microsoft.com/en-us/azure-stack/user/azure-stack-compute-overview?view=azs-2005
 
+7. To implement a pull request strategy that reduces the history volume in the master branch. Do you implement three-way merge? Ans: NO, instead use fast forward merge. This option merges the commit history of the source branch when the pull request closes and creates a merge commit in the target branch.
 
+https://docs.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops
+
+8. The company currently uses SOnarQube server to analyse the code of .NET solutions
+To analyse the Java based code which task types should you use to build pipeline. - Use Maven. 
+Note: Sonarqube is a set of static analysers that can be used to identify areas of improvement in code. it allows you to analyse technical debt in your project to keep track of it in future. With Maven and gradle you can run SonarQube with minimal setup in a new or existing Azure devops services build task.
+
+9. Images availavle for microsoft hosted agents: ubuntu 16.04, win1803.
+
+10.   
  
 
 
