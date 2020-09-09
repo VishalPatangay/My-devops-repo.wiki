@@ -119,6 +119,74 @@ Some of these tools scan the packages as they are included in the build or CD pi
 
 To learn how to incorporate WhiteSource Bolt into your pipeline, see Scan open source components for vulnerabilities and license ratings in Azure Pipelines .https://docs.microsoft.com/en-us/learn/modules/scan-open-source/
 
- 
+**Host your own Build agent in Azure pipelines**
+What are build agents and agent pools?
+A build agent is a system that performs build tasks. Think of it as a dedicated server that runs your build process.
+https://docs.microsoft.com/en-us/learn/modules/host-build-agent/2-choose-a-build-agent
+Imagine that you have an Azure Pipelines project that receives build requests many times per day. Or perhaps you have multiple projects that can each use the same type of build agent. You can organize build agents into agent pools to help ensure that there's a server ready to process each build request.
+
+When a build is triggered, Azure Pipelines selects an available build agent from the pool.
+When you use a Microsoft-hosted agent, you specify the VM image to use from the pool. Here's an example from your existing build configuration that uses an Ubuntu 18.04 build agent:
+pool:
+  vmImage: 'ubuntu-18.04'
+  demands:
+  - npm
+When you use a Microsoft-hosted agent, you use vmImage to specify which type of system you need. The demands section specifies which software or capabilities you require the build machine to have.
+Azure Pipelines supports these operating systems:
+
+Windows
+macOS
+Linux (Ubuntu, Red Hat Enterprise Linux, and CentOS)
+
+1. Let's say you're building a video game. The build process takes two hours to run and uses 18 to 20 GB of disk space to compile the game assets. What kind of build agent might you use?
+Although the build is completed within the allowed time, you might need a **self-hosted agent** to accommodate the amount of disk space that your build requires. 
+2. Let's say you're building an application that runs on macOS, Linux, and Windows. How might you build the app for each platform you target?
+You can configure one pipeline to build on multiple platforms. YOu need not have multiple pipelines for each OS.
+3. A self-hosted build agent:You can run a self-hosted agent anywhere. The agent must meet the requirements and be able to connect to Azure Pipelines.
+
+Exercise(to perform a POC whether using a private build server helps than Microsoft hosted agents):
+Setup the Devops project environment in Azure.
+https://docs.microsoft.com/en-us/learn/modules/host-build-agent/3-set-up-environment
+
+Setup the project locally
+Open VS code> Bash shell> run cd ~ to navigate to the folder from which you want to work from.
+Configure Git:(https://help.github.com/articles/set-up-git)
+A **fork** is a copy of a repository. Forking a repository allows you to freely experiment with changes without affecting the original project.
+
+**Create a build agent**https://docs.microsoft.com/en-us/learn/modules/host-build-agent/4-create-build-agent
+
+Create an Ubuntu virtual machine on Azure to serve as your build agent.
+Create an agent pool in Microsoft Azure DevOps.
+Create an access token to authenticate your agent with Azure DevOps.
+Configure your agent with the software that's required to build the Space Game website.
+Configure your agent to connect to Azure DevOps so that it can receive build jobs.
+Verify that the agent is connected to Azure DevOps and ready to receive build jobs.
+
+Create the agent pool
+Recall that an agent pool organizes build agents. In this section, you create the agent pool in Azure DevOps. Later, you'll specify the name of the agent pool when you configure your agent so that it can register itself to the correct pool.
+
+In Azure DevOps, go to the Space Game - web - Agent project.
+
+Select Project settings.
+
+Under Pipelines, select Agent pools.
+
+Locating Agent pools in the menu
+
+Select Add pool.
+
+In the Add pool window:
+https://docs.microsoft.com/en-us/learn/azure-devops/host-build-agent/media/4-project-settings-agent-pools.png
+
+Under Pool to link, select New.
+Under Pool type, select Self-hosted.
+Under Name, enter MyAgentPool.
+
+
+**Create a personal access token**
+For your build agent to register itself with Azure DevOps, you need a way for it to authenticate itself.
+
+To do that, you create a personal access token. A personal access token, or PAT, is an alternative to a password. You can use the PAT to authenticate with services such as Azure DevOps.
+
 
 
